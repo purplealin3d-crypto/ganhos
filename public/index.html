@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Controle de Ganhos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#0A0F1C;font-family:'Inter',system-ui,sans-serif;color:#fff;min-height:100vh;padding:24px 16px 60px}
+button,input,select{font-family:'Inter',system-ui,sans-serif}
+input::placeholder{color:#4A5A7A}
+input:focus,select:focus{outline:none;border-color:#00E676!important;box-shadow:0 0 0 3px rgba(0,230,118,.12)}
+select option{background:#1E2940;color:#fff}
+input[type=date]::-webkit-calendar-picker-indicator,
+input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.5);cursor:pointer}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#0A0F1C}
+::-webkit-scrollbar-thumb{background:#2A3650;border-radius:3px}
+.wrap{max-width:900px;margin:0 auto}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.header-label{font-size:11px;font-weight:600;letter-spacing:2px;color:#00E676;text-transform:uppercase;margin-bottom:4px}
+.header-title{font-size:22px;font-weight:800}
+.header-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn-ghost{background:#1E2940;border:1px solid #2A3650;border-radius:10px;color:#8B9CC4;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:500}
+.btn-ghost:hover{border-color:#00E676;color:#00E676}
+.filter-box{background:#151C2F;border-radius:16px;border:1px solid #1E2940;padding:16px 20px;margin-bottom:20px}
+.filter-label{font-size:10px;font-weight:700;color:#4A5A7A;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+.filter-row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.filter-group{flex:1;min-width:200px}
+.filter-group-label{font-size:11px;color:#8B9CC4;font-weight:600;margin-bottom:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{cursor:pointer;padding:6px 13px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid #2A3650;background:#151C2F;color:#8B9CC4;transition:all .15s;white-space:nowrap;user-select:none}
+.chip:hover{border-color:#00E676;color:#00E676}
+.chip.active{background:#00E676;color:#0A0F1C;border-color:#00E676}
+.chip.prof-active{background:#7C9BFF;color:#0A0F1C;border-color:#7C9BFF}
+.filter-sep{width:1px;background:#1E2940;align-self:stretch;margin:0 4px}
+.filter-footer{margin-top:12px;padding-top:12px;border-top:1px solid #1E2940;display:flex;justify-content:space-between;align-items:center}
+.filter-footer span{font-size:12px;color:#8B9CC4}
+.btn-clear{background:none;border:1px solid #2A3650;border-radius:8px;color:#4A5A7A;padding:4px 10px;cursor:pointer;font-size:11px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.card{background:#151C2F;border-radius:16px;padding:18px 20px;border:1px solid #1E2940}
+.card-label{font-size:10px;font-weight:600;color:#8B9CC4;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px}
+.card-value{font-size:20px;font-weight:800;margin-bottom:4px}
+.card-sub{font-size:11px;color:#4A5A7A}
+.main-grid{display:grid;grid-template-columns:160px 1fr;gap:20px;margin-bottom:24px}
+.ring-box{background:#151C2F;border-radius:16px;border:1px solid #1E2940;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 10px}
+.ring-meta{font-size:11px;color:#4A5A7A;margin-top:6px;text-align:center}
+.ring-status{font-size:11px;margin-top:4px;text-align:center;font-weight:600}
+.form-box{background:#151C2F;border-radius:16px;border:1px solid #1E2940;padding:20px 22px}
+.form-title{font-size:12px;font-weight:700;color:#8B9CC4;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.form-field label{font-size:11px;color:#8B9CC4;display:block;margin-bottom:5px}
+.inp{background:#1E2940;border:1px solid #2A3650;border-radius:10px;color:#fff;padding:10px 14px;font-size:14px;width:100%}
+.preview{background:#0A0F1C;border-radius:8px;padding:8px 14px;margin-bottom:10px;font-size:12px;color:#8B9CC4;display:flex;gap:20px}
+.btn-add{background:linear-gradient(135deg,#00E676,#00B248);border:none;border-radius:10px;color:#0A0F1C;padding:11px 22px;font-size:13px;font-weight:700;cursor:pointer;width:100%;transition:all .2s}
+.btn-add:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-add:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.warn-box{background:#1A1008;border:1px solid #3A2A10;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#FFD740}
+.table-box{background:#151C2F;border-radius:16px;border:1px solid #1E2940;overflow:hidden}
+.table-header{padding:14px 22px;border-bottom:1px solid #1E2940;display:flex;justify-content:space-between;align-items:center}
+.table-header span{font-size:12px;font-weight:700;color:#8B9CC4;letter-spacing:1.2px;text-transform:uppercase}
+.table-header small{font-size:12px;color:#4A5A7A}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:#0D1525}
+th{padding:10px 14px;text-align:left;font-size:10px;font-weight:600;color:#4A5A7A;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+tbody tr{border-bottom:1px solid #1A2540;transition:background .15s}
+tbody tr:hover td{background:#1A2540!important}
+td{padding:11px 14px}
+.btn-del{background:none;border:none;color:#2A3650;cursor:pointer;font-size:18px;line-height:1;transition:color .2s}
+.btn-del:hover{color:#FF6E6E}
+.empty{background:#151C2F;border-radius:16px;border:1px solid #1E2940;padding:40px 20px;text-align:center}
+.empty-icon{font-size:32px;margin-bottom:10px}
+.empty-text{color:#4A5A7A;font-size:14px}
+.btn-show-all{margin-top:12px;background:none;border:1px solid #2A3650;border-radius:8px;color:#8B9CC4;padding:6px 14px;cursor:pointer;font-size:12px}
+.toast{position:fixed;top:20px;right:20px;z-index:9999;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.4);animation:fadeIn .2s ease;display:none}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.overlay.open{display:flex}
+.modal{background:#151C2F;border-radius:20px;padding:28px;width:100%;max-width:400px;border:1px solid #2A3650}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:4px}
+.modal-sub{font-size:12px;color:#4A5A7A;margin-bottom:20px}
+.prof-list{max-height:220px;overflow-y:auto}
+.prof-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#1E2940;border-radius:10px;margin-bottom:8px}
+.prof-name{font-size:14px;font-weight:600}
+.btn-del-prof{background:none;border:none;color:#4A5A7A;cursor:pointer;font-size:18px;line-height:1}
+.btn-del-prof:hover{color:#FF6E6E}
+.modal-row{display:flex;gap:8px;margin-bottom:16px}
+.btn-save{background:linear-gradient(135deg,#00E676,#00B248);border:none;border-radius:10px;color:#0A0F1C;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.modal-footer{display:flex;gap:10px;margin-top:16px}
+.btn-cancel{flex:1;background:#1E2940;border:1px solid #2A3650;border-radius:10px;color:#8B9CC4;padding:10px;cursor:pointer;font-size:13px;font-weight:500}
+.btn-confirm{flex:1;background:linear-gradient(135deg,#00E676,#00B248);border:none;border-radius:10px;color:#0A0F1C;padding:10px;cursor:pointer;font-size:13px;font-weight:700}
+.field-note{font-size:11px;color:#4A5A7A;margin-top:5px}
+.empty-prof{color:#4A5A7A;font-size:13px;text-align:center;padding:24px 0}
+.rate-badge{background:#151C2F;border:1px solid #1E2940;border-radius:10px;padding:6px 14px;font-size:13px;font-weight:600;color:#FFD740;display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- Modal Profissionais -->
+<div class="overlay" id="modal-prof">
+  <div class="modal">
+    <div class="modal-title">👤 Profissionais</div>
+    <div class="modal-sub">Cadastre os nomes — ficam salvos no servidor.</div>
+    <div class="modal-row">
+      <input class="inp" id="new-prof-input" placeholder="Nome da profissional" style="flex:1"/>
+      <button class="btn-save" onclick="addProf()">+ Salvar</button>
+    </div>
+    <div class="prof-list" id="prof-list"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-prof')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Config -->
+<div class="overlay" id="modal-cfg">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-title">⚙ Configurações</div>
+    <div class="modal-sub">Meta fixa: <strong style="color:#00E676">R$ 100,00/dia</strong></div>
+    <div style="margin-bottom:24px">
+      <label style="font-size:11px;color:#8B9CC4;display:block;margin-bottom:6px">Câmbio EUR → BRL atual</label>
+      <input class="inp" id="rate-input" type="number" step="0.01" min="1" placeholder="Ex: 5.93"/>
+      <div class="field-note">Verifique a cotação atual e atualize sempre que quiser.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-cfg')">Cancelar</button>
+      <button class="btn-confirm" onclick="saveRate()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="header-label">💶 Controle de Ganhos</div>
+      <div class="header-title">Dashboard</div>
+    </div>
+    <div class="header-btns">
+      <div class="rate-badge" id="rate-badge" onclick="openCfg()" title="Clique para atualizar o câmbio" style="cursor:pointer">
+        💱 € 1 = <span id="rate-display">...</span>
+      </div>
+      <button class="btn-ghost" onclick="openModal('modal-prof')">👤 Profissionais</button>
+      <button class="btn-ghost" onclick="openCfg()">⚙ Config</button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filter-box">
+    <div class="filter-label">Filtros</div>
+    <div class="filter-row">
+      <div class="filter-group">
+        <div class="filter-group-label">📅 Data</div>
+        <div class="chips" id="date-chips"></div>
+      </div>
+      <div class="filter-sep"></div>
+      <div class="filter-group" style="flex:0;min-width:auto">
+        <div class="filter-group-label">👤 Profissional</div>
+        <div class="chips" id="prof-chips"></div>
+      </div>
+    </div>
+    <div class="filter-footer" id="filter-footer" style="display:none">
+      <span id="filter-summary"></span>
+      <button class="btn-clear" onclick="clearFilters()">Limpar filtros</button>
+    </div>
+  </div>
+
+  <!-- Cards -->
+  <div class="cards">
+    <div class="card"><div class="card-label">Total vendido</div><div class="card-value" id="c-total" style="color:#8B9CC4">€ 0,00</div><div class="card-sub" id="c-total-sub">0 atendimentos</div></div>
+    <div class="card"><div class="card-label">Comissão 10%</div><div class="card-value" id="c-com-eur" style="color:#FFD740">€ 0,00</div><div class="card-sub">em euro</div></div>
+    <div class="card"><div class="card-label">Comissão R$</div><div class="card-value" id="c-com-brl" style="color:#00E676">R$ 0,00</div><div class="card-sub">Meta: R$ 100,00/dia</div></div>
+    <div class="card"><div class="card-label">Tempo total</div><div class="card-value" id="c-tempo" style="color:#7C9BFF">—</div><div class="card-sub" id="c-tempo-sub">—</div></div>
+  </div>
+
+  <!-- Ring + Form -->
+  <div class="main-grid">
+    <div class="ring-box">
+      <svg width="136" height="136" viewBox="0 0 136 136" id="ring-svg">
+        <circle cx="68" cy="68" r="52" fill="none" stroke="#1E2940" stroke-width="9"/>
+        <circle id="ring-arc" cx="68" cy="68" r="52" fill="none" stroke="#FF6E6E" stroke-width="9"
+          stroke-dasharray="0 326.73" stroke-linecap="round" transform="rotate(-90 68 68)"
+          style="transition:stroke-dasharray .6s ease,stroke .4s ease"/>
+        <text id="ring-pct" x="68" y="62" text-anchor="middle" fill="#fff" font-size="21" font-weight="700" font-family="Inter,sans-serif">0%</text>
+        <text x="68" y="78" text-anchor="middle" fill="#8B9CC4" font-size="11" font-family="Inter,sans-serif">da meta</text>
+        <text id="ring-ok" x="68" y="93" text-anchor="middle" fill="#00E676" font-size="10" font-family="Inter,sans-serif" style="display:none">✓ Meta batida!</text>
+      </svg>
+      <div class="ring-meta">Meta: R$ 100,00/dia</div>
+      <div class="ring-status" id="ring-status" style="color:#FFD740">Faltam R$ 100,00</div>
+    </div>
+
+    <div class="form-box">
+      <div class="form-title">+ Novo atendimento</div>
+      <div class="warn-box" id="warn-prof" style="display:none">⚠ Cadastre profissionais primeiro — clique em <strong>👤 Profissionais</strong> acima.</div>
+      <div class="form-grid">
+        <div class="form-field"><label>Data</label><input class="inp" type="date" id="f-data"/></div>
+        <div class="form-field"><label>Horário</label><input class="inp" type="time" id="f-horario"/></div>
+        <div class="form-field"><label>Profissional</label><select class="inp" id="f-prof"><option value="">Selecionar...</option></select></div>
+        <div class="form-field"><label>Cliente</label><input class="inp" type="text" id="f-nome" placeholder="Nome do cliente"/></div>
+        <div class="form-field"><label>Valor (€)</label><input class="inp" type="number" id="f-valor" placeholder="0.00" min="0" step="0.01" oninput="updatePreview()"/></div>
+        <div class="form-field"><label>Tempo (min)</label><input class="inp" type="number" id="f-tempo" placeholder="Ex: 60" min="1" step="1"/></div>
+      </div>
+      <div class="preview" id="preview" style="display:none">
+        <span>Comissão: <strong id="prev-eur" style="color:#FFD740"></strong></span>
+        <span>→ <strong id="prev-brl" style="color:#00E676"></strong></span>
+      </div>
+      <button class="btn-add" id="btn-add" onclick="addEntry()">Registrar atendimento</button>
+    </div>
+  </div>
+
+  <!-- Tabela -->
+  <div id="table-section"></div>
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+const GOAL = 100;
+const COMM = 0.1;
+
+let entries = [];
+let professionals = [];
+let rate = 5.93;
+let filterDate = todayDate();
+let filterProf = '';
+
+// ── Utils ─────────────────────────────────────────────────
+function todayDate(){ return new Date().toISOString().split('T')[0]; }
+function nowTime(){ return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function fmtDate(d){ if(!d)return''; const[y,m,dd]=d.split('-'); return`${dd}/${m}/${y}`; }
+function fmtTempo(min){ if(!min)return'—'; if(min<60)return`${min}min`; const h=Math.floor(min/60),m=min%60; return m?`${h}h${m}min`:`${h}h`; }
+function fmtEUR(v){ return new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(v||0); }
+function fmtBRL(v){ return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v||0); }
+
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.background=type==='error'?'#FF4444':'#00C853';
+  t.style.display='block';
+  clearTimeout(window._toast);
+  window._toast=setTimeout(()=>t.style.display='none',2800);
+}
+
+// ── API ───────────────────────────────────────────────────
+async function api(path, method='GET', body){
+  const r = await fetch(API+path, {
+    method,
+    headers:{'Content-Type':'application/json'},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+// ── Carregar dados ────────────────────────────────────────
+async function loadData(){
+  try {
+    const data = await api('/data');
+    entries = data.entries || [];
+    professionals = data.professionals || [];
+    rate = data.rate || 5.93;
+    renderProfSelect();
+    renderProfList();
+    updateRateDisplay();
+    render();
+  } catch(e){
+    showToast('Erro ao conectar ao servidor. Verifique se ele está rodando.','error');
+  }
+}
+
+// ── Modals ────────────────────────────────────────────────
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function openCfg(){ document.getElementById('rate-input').value=rate; openModal('modal-cfg'); }
+
+// ── Câmbio ────────────────────────────────────────────────
+async function saveRate(){
+  const v = parseFloat(document.getElementById('rate-input').value);
+  if(!v||v<=0) return showToast('Valor inválido.','error');
+  try {
+    await api('/rate','PUT',{rate:v});
+    rate=v;
+    updateRateDisplay();
+    closeModal('modal-cfg');
+    showToast('Câmbio atualizado!');
+    render();
+  } catch{ showToast('Erro ao salvar câmbio.','error'); }
+}
+
+function updateRateDisplay(){
+  document.getElementById('rate-display').textContent = fmtBRL(rate);
+}
+
+// ── Profissionais ─────────────────────────────────────────
+function renderProfList(){
+  const list=document.getElementById('prof-list');
+  if(!professionals.length){ list.innerHTML='<div class="empty-prof">Nenhuma profissional cadastrada.</div>'; return; }
+  list.innerHTML=professionals.map(p=>`
+    <div class="prof-item">
+      <span class="prof-name">${p}</span>
+      <button class="btn-del-prof" onclick="deleteProf('${p}')">×</button>
+    </div>`).join('');
+}
+
+function renderProfSelect(){
+  const sel=document.getElementById('f-prof');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Selecionar...</option>'+professionals.map(p=>`<option value="${p}">${p}</option>`).join('');
+  if(professionals.includes(cur)) sel.value=cur;
+  document.getElementById('warn-prof').style.display=professionals.length===0?'block':'none';
+}
+
+async function addProf(){
+  const inp=document.getElementById('new-prof-input');
+  const name=inp.value.trim();
+  if(!name) return;
+  try {
+    const list = await api('/professionals','POST',{name});
+    professionals=list;
+    inp.value='';
+    renderProfList();
+    renderProfSelect();
+    renderProfChips();
+    showToast(`${name} cadastrada!`);
+  } catch{ showToast('Profissional já cadastrada ou erro.','error'); }
+}
+
+async function deleteProf(name){
+  try {
+    const list = await api(`/professionals/${encodeURIComponent(name)}`,'DELETE');
+    professionals=list;
+    if(filterProf===name) filterProf='';
+    renderProfList();
+    renderProfSelect();
+    renderProfChips();
+    render();
+  } catch{ showToast('Erro ao remover.','error'); }
+}
+
+document.getElementById('new-prof-input').addEventListener('keydown',e=>{ if(e.key==='Enter') addProf(); });
+
+// ── Atendimentos ──────────────────────────────────────────
+function updatePreview(){
+  const v=parseFloat(document.getElementById('f-valor').value);
+  const pre=document.getElementById('preview');
+  if(v>0){
+    document.getElementById('prev-eur').textContent=fmtEUR(v*COMM);
+    document.getElementById('prev-brl').textContent=fmtBRL(v*COMM*rate);
+    pre.style.display='flex';
+  } else { pre.style.display='none'; }
+}
+
+async function addEntry(){
+  const nome=document.getElementById('f-nome').value.trim();
+  const profissional=document.getElementById('f-prof').value;
+  const valor=parseFloat(document.getElementById('f-valor').value);
+  const tempo=parseInt(document.getElementById('f-tempo').value)||0;
+  const data=document.getElementById('f-data').value;
+  const horario=document.getElementById('f-horario').value||nowTime();
+  if(!nome) return showToast('Informe o nome do cliente.','error');
+  if(!profissional) return showToast('Selecione a profissional.','error');
+  if(!valor||valor<=0) return showToast('Informe um valor válido.','error');
+  if(!data) return showToast('Selecione a data.','error');
+  const btn=document.getElementById('btn-add');
+  btn.disabled=true;
+  try {
+    const entry = await api('/entries','POST',{nome,profissional,valor,tempo,horario,data});
+    entries.unshift(entry);
+    document.getElementById('f-nome').value='';
+    document.getElementById('f-valor').value='';
+    document.getElementById('f-tempo').value='';
+    document.getElementById('f-horario').value=nowTime();
+    document.getElementById('preview').style.display='none';
+    filterDate=data; filterProf='';
+    showToast(`+${fmtBRL(valor*COMM*rate)} registrado!`);
+    render();
+  } catch{ showToast('Erro ao registrar.','error'); }
+  btn.disabled=false;
+}
+
+async function deleteEntry(id){
+  try {
+    await api(`/entries/${id}`,'DELETE');
+    entries=entries.filter(e=>e.id!==id);
+    render();
+  } catch{ showToast('Erro ao remover.','error'); }
+}
+
+// ── Filtros ───────────────────────────────────────────────
+function renderDateChips(){
+  const allDates=[...new Set(entries.map(e=>e.data))].sort((a,b)=>b.localeCompare(a));
+  let html=`<span class="chip${filterDate===todayDate()?' active':''}" onclick="setDateFilter('${todayDate()}')">Hoje</span>`;
+  html+=`<span class="chip${filterDate===''?' active':''}" onclick="setDateFilter('')">Todos os dias</span>`;
+  allDates.filter(d=>d!==todayDate()).forEach(d=>{
+    html+=`<span class="chip${filterDate===d?' active':''}" onclick="setDateFilter('${d}')">${fmtDate(d)}</span>`;
+  });
+  html+=`<input type="date" class="inp" value="${filterDate}" style="width:auto;padding:5px 10px;font-size:12px" onchange="setDateFilter(this.value)"/>`;
+  document.getElementById('date-chips').innerHTML=html;
+}
+
+function renderProfChips(){
+  const allProfs=[...new Set(entries.map(e=>e.profissional))].filter(Boolean).sort();
+  let html=`<span class="chip${filterProf===''?' active':''}" onclick="setProfFilter('')">Todas</span>`;
+  allProfs.forEach(p=>{
+    html+=`<span class="chip${filterProf===p?' prof-active':''}" onclick="setProfFilter('${p}')">${p}</span>`;
+  });
+  if(!allProfs.length) html+='<span style="font-size:12px;color:#4A5A7A">Nenhum registro ainda</span>';
+  document.getElementById('prof-chips').innerHTML=html;
+}
+
+function setDateFilter(d){ filterDate=d; render(); }
+function setProfFilter(p){ filterProf=filterProf===p?'':p; render(); }
+function clearFilters(){ filterDate=todayDate(); filterProf=''; render(); }
+
+function updateFilterFooter(filtered){
+  const footer=document.getElementById('filter-footer');
+  const isDefault=filterDate===todayDate()&&filterProf==='';
+  footer.style.display=isDefault?'none':'flex';
+  if(!isDefault){
+    let desc=`<strong style="color:#fff">${filtered.length}</strong> atendimento${filtered.length!==1?'s':''}`;
+    if(filterDate) desc+=` · ${fmtDate(filterDate)}`;
+    if(filterProf) desc+=` · ${filterProf}`;
+    document.getElementById('filter-summary').innerHTML=desc;
+  }
+}
+
+// ── Ring ──────────────────────────────────────────────────
+function updateRing(pct,totalBRL){
+  const r=52,circ=2*Math.PI*r;
+  const dash=(Math.min(pct,100)/100)*circ;
+  const color=pct>=100?'#00E676':pct>=60?'#69F0AE':pct>=30?'#FFD740':'#FF6E6E';
+  const arc=document.getElementById('ring-arc');
+  arc.setAttribute('stroke-dasharray',`${dash} ${circ}`);
+  arc.setAttribute('stroke',color);
+  document.getElementById('ring-pct').textContent=Math.round(pct)+'%';
+  const ok=document.getElementById('ring-ok');
+  const status=document.getElementById('ring-status');
+  if(pct>=100){ ok.style.display='block'; status.textContent='✓ Meta batida!'; status.style.color='#00E676'; }
+  else { ok.style.display='none'; status.textContent=`Faltam ${fmtBRL(Math.max(0,GOAL-totalBRL))}`; status.style.color='#FFD740'; }
+}
+
+// ── Tabela ────────────────────────────────────────────────
+function renderTable(filtered){
+  const sec=document.getElementById('table-section');
+  if(!filtered.length){
+    sec.innerHTML=`<div class="empty">
+      <div class="empty-icon">${!entries.length?'📋':'🔍'}</div>
+      <div class="empty-text">${!entries.length?'Nenhum atendimento registrado ainda.':'Nenhum resultado para este filtro.'}</div>
+      ${entries.length?'<button class="btn-show-all" onclick="clearFilters()">Ver todos os registros</button>':''}
+    </div>`;
+    return;
+  }
+  const totalTempo=filtered.reduce((a,e)=>a+(e.tempo||0),0);
+  const title=`Registros${filterDate?' · '+fmtDate(filterDate):''}${filterProf?' · '+filterProf:''}`;
+  const rows=filtered.map((e,i)=>{
+    const bg=i%2===0?'#151C2F':'#131929';
+    return`<tr class="entry-row">
+      <td style="color:#4A5A7A;white-space:nowrap;background:${bg}">${fmtDate(e.data)}</td>
+      <td style="color:#4A5A7A;white-space:nowrap;background:${bg}">${e.horario}</td>
+      <td style="font-weight:600;background:${bg}">${e.nome}</td>
+      <td style="color:#7C9BFF;background:${bg}">${e.profissional}</td>
+      <td style="color:#8B9CC4;background:${bg}">${fmtTempo(e.tempo)}</td>
+      <td style="font-weight:600;background:${bg}">${fmtEUR(e.valor)}</td>
+      <td style="color:#FFD740;font-weight:700;background:${bg}">${fmtEUR(e.valor*COMM)}</td>
+      <td style="color:#00E676;font-weight:700;background:${bg}">${fmtBRL(e.valor*COMM*rate)}</td>
+      <td style="background:${bg}"><button class="btn-del" onclick="deleteEntry(${e.id})">×</button></td>
+    </tr>`;
+  }).join('');
+  sec.innerHTML=`<div class="table-box">
+    <div class="table-header"><span>${title}</span><small>${filtered.length} registros · ${fmtTempo(totalTempo)}</small></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Data</th><th>Horário</th><th>Cliente</th><th>Profissional</th><th>Tempo</th><th>Valor €</th><th>Comissão €</th><th>Comissão R$</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </div>`;
+}
+
+// ── Render ────────────────────────────────────────────────
+function render(){
+  const filtered=entries.filter(e=>(!filterDate||e.data===filterDate)&&(!filterProf||e.profissional===filterProf));
+  const totalVendido=filtered.reduce((a,e)=>a+e.valor,0);
+  const comEUR=totalVendido*COMM;
+  const comBRL=comEUR*rate;
+  const totalTempo=filtered.reduce((a,e)=>a+(e.tempo||0),0);
+  const pct=(comBRL/GOAL)*100;
+  document.getElementById('c-total').textContent=fmtEUR(totalVendido);
+  document.getElementById('c-total-sub').textContent=`${filtered.length} atendimento${filtered.length!==1?'s':''}`;
+  document.getElementById('c-com-eur').textContent=fmtEUR(comEUR);
+  document.getElementById('c-com-brl').textContent=fmtBRL(comBRL);
+  document.getElementById('c-tempo').textContent=fmtTempo(totalTempo);
+  document.getElementById('c-tempo-sub').textContent=filtered.length>0?`~${fmtTempo(Math.round(totalTempo/filtered.length))}/cliente`:'—';
+  updateRing(pct,comBRL);
+  renderDateChips();
+  renderProfChips();
+  updateFilterFooter(filtered);
+  renderTable(filtered);
+}
+
+// ── Init ──────────────────────────────────────────────────
+document.getElementById('f-data').value=todayDate();
+document.getElementById('f-horario').value=nowTime();
+loadData();
+</script>
+</body>
+</html>
